@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro del Multiverso</title>
+<style>
+:root{--bg:#171635;--panel:#23224b;--line:#3a3977;--text:#ece9ff;--muted:#a9a6d6;--accent:#ff6b9a;--ok:#5eead4;--warn:#ffd166;--bad:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:12rem}
+header{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;padding:1.25rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.6rem;letter-spacing:.02em}
+h2{font-size:1.15rem;margin:0 0 .75rem}
+main{padding:1.5rem clamp(1rem,4vw,3rem);max-width:1100px;margin:auto}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:.5rem .9rem}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#2a0a17;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.hidden{display:none!important}
+.chip{padding:.3rem .8rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.9rem}
+.chip b{color:var(--ok)}
+#login{text-align:center;padding:4rem 1rem}
+#login p{color:var(--muted);max-width:32rem;margin:.5rem auto 1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:#12112b}
+.card h3{margin:0;font-size:1.1rem}
+.meta{color:var(--muted);font-size:.9rem}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.card button{margin-top:auto}
+#panel{position:fixed;right:1rem;bottom:1rem;width:min(340px,calc(100% - 2rem));background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:1rem;box-shadow:0 10px 30px #0008}
+#panel select{width:100%;margin-bottom:.5rem;padding:.4rem;border-radius:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);font:inherit}
+#lista{margin:.25rem 0 .5rem;padding-left:1.1rem;color:var(--muted);max-height:6rem;overflow:auto}
+.total{font-weight:700;margin-bottom:.6rem}
+.row{display:flex;gap:.5rem}
+.row button{flex:1}
+#aviso{position:fixed;left:50%;top:1rem;transform:translateX(-50%);padding:.6rem 1.1rem;border-radius:10px;background:var(--panel);border:1px solid var(--line);z-index:5;max-width:90%}
+#aviso.ok{border-color:var(--ok);color:var(--ok)}
+#aviso.warn{border-color:var(--warn);color:var(--warn)}
+#aviso.bad{border-color:var(--bad);color:var(--bad)}
+details{margin-top:2rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem}
+summary{cursor:pointer;font-weight:700}
+textarea{width:100%;min-height:4.5rem;margin:.75rem 0;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:.5rem;font:.8rem monospace}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem;overflow:auto;margin:.75rem 0 0;font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Registro del Multiverso</h1>
+  <div id="usuario" class="chip hidden"></div>
+  <button id="salir" class="hidden">Cerrar sesión</button>
+</header>
+
+<div id="aviso" class="hidden" role="status" aria-live="polite"></div>
+
+<main>
+  <section id="login" class="hidden">
+    <h2>Identifícate para entrar</h2>
+    <p>Inicia sesión con GitHub. Tu rol (agente, comandante o director) decide qué acciones puedes hacer.</p>
+    <a href="/auth/github"><button class="primary" type="button">Entrar con GitHub</button></a>
+  </section>
+
+  <section id="app" class="hidden">
+    <h2>Héroes disponibles</h2>
+    <div id="heroes" class="grid"></div>
+
+    <details id="diag">
+      <summary>Modo diagnóstico</summary>
+      <p class="meta">Envía peticiones a <code>GET /auth/me</code> con distintos tokens y revisa cómo responde el servidor.</p>
+      <label for="tok" class="meta">Token activo</label>
+      <textarea id="tok" readonly></textarea>
+      <div class="row">
+        <button id="d-sin">Sin token</button>
+        <button id="d-alt">Token alterado</button>
+        <button id="d-ok">Token válido</button>
+      </div>
+      <pre id="d-out">Sin resultados todavía.</pre>
+    </details>
+  </section>
+</main>
+
+<aside id="panel" class="hidden" aria-label="Panel de misión">
+  <h2>Despliegue de misión</h2>
+  <label for="mision" class="meta">Misión</label>
+  <select id="mision"></select>
+  <ol id="lista"></ol>
+  <div class="total" id="total">0 héroes · poder total 0</div>
+  <div class="row">
+    <button id="limpiar">Vaciar</button>
+    <button id="confirmar" class="primary">Confirmar</button>
+  </div>
+</aside>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = { heroes: [], misiones: [], sel: new Set(), user: null };
+let avisoTimer;
+
+// Crea elementos sin innerHTML (evita inyectar HTML desde los datos)
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  kids.forEach(k => n.append(k));
+  return n;
+}
+
+function aviso(msg, tipo = 'ok') {
+  const a = $('#aviso');
+  a.textContent = msg;
+  a.className = tipo;
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => a.classList.add('hidden'), 5000);
+}
+
+const getToken = () => localStorage.getItem('token');
+
+// Petición con el token en la cabecera Authorization
+async function api(path, opts = {}, token = getToken()) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(path, { ...opts, headers });
+  let data = null;
+  try { data = await r.json(); } catch {}
+  return { status: r.status, ok: r.ok, data };
+}
+
+// Captura el token que llega en la URL tras el login (#token=...)
+function capturarToken() {
+  const m = location.hash.match(/token=([^&]+)/);
+  if (m) {
+    localStorage.setItem('token', m[1]);
+    history.replaceState(null, '', location.pathname);
+  }
+}
+
+function cerrarSesion(msg) {
+  localStorage.removeItem('token');
+  state.user = null;
+  state.sel.clear();
+  render();
+  if (msg) aviso(msg, 'warn');
+}
+
+async function init() {
+  capturarToken();
+  if (getToken()) {
+    const me = await api('/auth/me');
+    if (me.status === 401) {
+      cerrarSesion('Tu sesión caducó o el token no es válido. Inicia sesión de nuevo.');
+      return;
+    }
+    if (me.ok) state.user = me.data;
+  }
+  if (state.user) {
+    const [h, m] = await Promise.all([api('/api/heroes'), api('/api/misiones')]);
+    state.heroes = h.data || [];
+    state.misiones = m.data || [];
+  }
+  render();
+}
+
+function render() {
+  const sesion = !!state.user;
+  $('#login').classList.toggle('hidden', sesion);
+  $('#app').classList.toggle('hidden', !sesion);
+  $('#panel').classList.toggle('hidden', !sesion);
+  $('#salir').classList.toggle('hidden', !sesion);
+  $('#usuario').classList.toggle('hidden', !sesion);
+  if (!sesion) return;
+
+  $('#usuario').replaceChildren(`${state.user.usuario} · rol: `, el('b', { textContent: state.user.rol }));
+  $('#tok').value = getToken() || '';
+
+  const grid = $('#heroes');
+  grid.replaceChildren(...state.heroes.map(h => {
+    const on = state.sel.has(h.id);
+    const avatar = el('div', { className: 'avatar', textContent: h.nombre.slice(0, 2).toUpperCase() });
+    avatar.style.background = `hsl(${(h.id * 67) % 360} 80% 70%)`;
+    const bar = el('div', { className: 'bar' }, el('i'));
+    bar.firstChild.style.width = Math.min(h.poder, 100) + '%';
+    const btn = el('button', { type: 'button', textContent: on ? 'Quitar' : 'Seleccionar' });
+    btn.onclick = () => { on ? state.sel.delete(h.id) : state.sel.add(h.id); render(); };
+    btn.setAttribute('aria-pressed', on);
+    return el('article', { className: 'card' + (on ? ' on' : '') },
+      avatar,
+      el('h3', { textContent: h.nombre }),
+      el('div', { className: 'meta', textContent: `${h.universo} · ID ${h.id}` }),
+      el('div', { className: 'meta', textContent: `Nivel de poder: ${h.poder}` }),
+      bar, btn);
+  }));
+
+  const sel = $('#mision');
+  const actual = sel.value;
+  sel.replaceChildren(...state.misiones.map(m =>
+    el('option', { value: m.id, textContent: `${m.titulo} (riesgo ${m.riesgo})` })));
+  if (actual) sel.value = actual;
+
+  const elegidos = state.heroes.filter(h => state.sel.has(h.id));
+  $('#lista').replaceChildren(...elegidos.map(h => el('li', { textContent: `${h.nombre} (${h.poder})` })));
+  const total = elegidos.reduce((s, h) => s + h.poder, 0);
+  $('#total').textContent = `${elegidos.length} héroes · poder total ${total}`;
+  $('#confirmar').disabled = elegidos.length === 0;
+}
+
+$('#limpiar').onclick = () => { state.sel.clear(); render(); };
+$('#salir').onclick = () => cerrarSesion('Sesión cerrada.');
+
+// Operación protegida: solo el director puede asignar héroes
+$('#confirmar').onclick = async () => {
+  const id = $('#mision').value;
+  const r = await api(`/api/misiones/${id}/asignar`, {
+    method: 'PATCH',
+    body: JSON.stringify({ heroesIds: [...state.sel] })
+  });
+  if (r.status === 401) return cerrarSesion('Tu sesión caducó. Inicia sesión de nuevo.');
+  if (r.status === 403) return aviso('Tu rol no permite asignar héroes. Solo el director puede hacerlo.', 'bad');
+  if (!r.ok) return aviso(r.data?.error || 'No se pudo completar la operación.', 'bad');
+  aviso(`Misión actualizada. Héroes asignados: ${r.data.heroesAsignados.join(', ')}`);
+  state.sel.clear();
+  const m = await api('/api/misiones');
+  state.misiones = m.data || state.misiones;
+  render();
+};
+
+// Modo diagnóstico
+async function probar(titulo, token) {
+  const r = await api('/auth/me', {}, token);
+  $('#d-out').textContent = `${titulo}\nStatus: ${r.status}\n${JSON.stringify(r.data, null, 2)}`;
+}
+$('#d-sin').onclick = () => probar('Sin token', null);
+$('#d-ok').onclick = () => probar('Token válido', getToken());
+$('#d-alt').onclick = () => {
+  const t = getToken() || '';
+  const alterado = t.slice(0, -1) + (t.endsWith('A') ? 'B' : 'A');
+  probar('Token alterado (se cambió el último carácter)', alterado);
+};
+
+init();
+</script>
+</body>
+</html>
